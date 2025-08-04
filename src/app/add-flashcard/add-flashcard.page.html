@@ -1,0 +1,67 @@
+<ion-header>
+  <ion-toolbar color="light" class="plain-header">
+        <ion-buttons slot="start">
+<ion-button (click)="closeModal()" fill="clear">
+  <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+</ion-button>
+    </ion-buttons>
+    <ion-title class="header-title">Add Flashcard</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="add-flashcard-page">
+  <div class="form-wrapper">
+
+    <!-- Name Input -->
+    <ion-item>
+      <ion-label position="floating">Enter a name</ion-label>
+      <ion-input [(ngModel)]="name" required></ion-input>
+    </ion-item>
+
+    <!-- Image Section -->
+    <div class="image-section">
+      <img *ngIf="image" [src]="image" alt="Preview" />
+      <ion-grid>
+        <ion-row>
+          <ion-col>
+            <ion-button expand="block" color="tertiary" (click)="takePhoto()">
+              <ion-icon slot="start" name="camera"></ion-icon>
+              Take Photo
+            </ion-button>
+          </ion-col>
+          <ion-col>
+            <ion-button expand="block" color="primary" (click)="selectImage()">
+              <ion-icon slot="start" name="image"></ion-icon>
+              Choose from Gallery
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+    </div>
+
+    <!-- Audio Section -->
+    <div class="audio-section">
+      <ion-grid>
+        <ion-row>
+          <ion-col>
+            <ion-button expand="block" color="medium" (click)="recordAudio()">
+              <ion-icon slot="start" name="mic"></ion-icon>
+              Record Audio
+            </ion-button>
+          </ion-col>
+          <ion-col>
+            <ion-button expand="block" color="dark" (click)="selectAudio()">
+              <ion-icon slot="start" name="musical-notes"></ion-icon>
+              Choose from File
+            </ion-button>
+          </ion-col>
+        </ion-row>
+      </ion-grid>
+
+      <audio *ngIf="audio" controls [src]="audio" style="margin-top: 10px;"></audio>
+    </div>
+
+    <!-- Save Button -->
+    <ion-button expand="block" color="success" (click)="saveFlashcard()">Save Flashcard</ion-button>
+  </div>
+</ion-content>

@@ -1,0 +1,79 @@
+<ion-header>
+  <ion-toolbar color="light" class="plain-header">
+    <ion-buttons slot="start">
+      <ion-button routerLink="/home" fill="clear">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title class="header-title">People</ion-title>
+    <ion-buttons slot="end">
+      <ion-button color="danger" (click)="deleteCurrentCard()" *ngIf="currentCard">
+        <ion-icon name="trash-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="home-screen" fullscreen>
+  <div class="header-spacer"></div>
+
+  <!-- Main Card Display -->
+  <div class="card-container" *ngIf="currentCard; else emptyState">
+
+    <div class="name-tag card-mini">
+      {{ currentCard.label }}
+    </div>
+
+    <div class="image-container">
+      <img [src]="currentCard.image" alt="Person" />
+    </div>
+
+    <!-- Audio Controls -->
+    <div class="audio-controls">
+      <ion-button shape="round" fill="solid" color="light" (click)="toggleAudio()">
+        <ion-icon slot="icon-only" [name]="isPlaying ? 'pause' : 'play'"></ion-icon>
+      </ion-button>
+    </div>
+
+    <!-- Seek and Time Display -->
+    <div class="audio-timeline">
+      <ion-range
+        min="0"
+        [max]="duration"
+        [value]="currentTime"
+        (ionChange)="seekAudio($event)">
+      </ion-range>
+      <div class="time-display">{{ formatTime(currentTime) }} / {{ formatTime(duration) }}</div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="horizontal-scroll">
+      <div class="shortcut-tile shadow mini previous" (click)="prevCard()">
+        <ion-icon name="arrow-back-outline"></ion-icon>
+        Previous
+      </div>
+      <div class="shortcut-tile shadow mini next" (click)="nextCard()">
+        <ion-icon name="arrow-forward-outline"></ion-icon>
+        Next
+      </div>
+    </div>
+
+    <!-- Add FAB -->
+    <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+      <ion-fab-button color="primary" (click)="openAddFlashcardModal()">
+        <ion-icon name="add"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  </div>
+
+  <!-- Empty State Fallback -->
+<ng-template #emptyState>
+  <div class="empty-state-wrapper">
+    <div class="empty-state">
+            <p class="empty-message">You have no flashcards yet.<br />Tap below to add one.</p>
+      <ion-button color="primary" shape="round" (click)="openAddFlashcardModal()">
+        <ion-icon name="add" slot="icon-only"></ion-icon>
+      </ion-button>
+    </div>
+  </div>
+</ng-template>

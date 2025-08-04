@@ -1,0 +1,56 @@
+<ion-content class="home-screen" fullscreen>
+
+  <!-- Custom header that scrolls away -->
+  <div class="custom-header">
+    <div class="profile-info">
+      <img src="assets/img/juliannie.jpg" alt="Profile" />
+      <div class="user-name">Hi, Juliannie! 🧸</div>
+    </div>
+  </div>
+
+  <div class="header-spacer"></div>
+
+  <!-- Categories -->
+  <div class="section-label">👀 What do you want to see?</div>
+  <div class="shortcut-tile full people shadow" routerLink="/people">
+    <ion-icon name="people-outline"></ion-icon>
+    <span>👨‍👩‍👧‍👦 People</span>
+  </div>
+  <div class="shortcut-tile full objects shadow" routerLink="/objects">
+    <ion-icon name="cube-outline"></ion-icon>
+    <span>🧸 Favorite Things</span>
+  </div>
+  <div class="shortcut-tile full places shadow" routerLink="/places">
+    <ion-icon name="location-outline"></ion-icon>
+    <span>🏡 Familiar Places</span>
+  </div>
+
+  <!-- Games -->
+  <div class="gap-spacer"></div>
+  <div class="section-label spaced">🎮 Let's Play</div>
+  <div class="shortcut-tile full games shadow" routerLink="/flashcard-games">
+    <ion-icon name="happy-outline"></ion-icon>
+    <span>🎯 Name That Memory</span>
+  </div>
+  <div class="shortcut-tile full games shadow" routerLink="/memory-games">
+    <ion-icon name="game-controller-outline"></ion-icon>
+    <span>🧠 Sort The Picture</span>
+  </div>
+
+  <!-- Videos -->
+  <div class="gap-spacer"></div>
+  <div class="section-label spaced">📺 Watch Together</div>
+  <div class="shortcut-tile full videos shadow" routerLink="/videos">
+    <ion-icon name="videocam-outline"></ion-icon>
+    <span>📽️ Family Videos</span>
+  </div>
+</ion-content>
+
+<!-- Footer stays at bottom -->
+<ion-tab-bar slot="bottom" class="custom-footer">
+  <ion-tab-button tab="home" [routerLink]="['/home']">
+    <ion-icon name="home-outline"></ion-icon>
+    <ion-label>Home</ion-label>
+  </ion-tab-button>
+
+</ion-tab-bar>

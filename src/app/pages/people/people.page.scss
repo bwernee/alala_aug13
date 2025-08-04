@@ -1,0 +1,210 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700&display=swap');
+
+.home-screen {
+  --ion-background-color: transparent;
+  background: linear-gradient(180deg, #ffe9f3 0%, #d0f0ff 100%);
+  font-family: 'Nunito', sans-serif;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+  overflow: hidden;
+
+  .header-spacer {
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .card-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .name-tag {
+    background: white;
+    padding: 12px 28px;
+    font-size: 24px;
+    font-weight: bold;
+    border-radius: 32px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    flex-shrink: 0;
+  }
+
+  .image-container {
+    position: relative;
+    width: 100%;
+    max-width: 360px;
+    height: 320px;
+    background: white;
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.15);
+    flex-shrink: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .audio-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 8px;
+    margin-bottom: 0;
+
+    ion-button {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      --background: #ffe0f0;
+      --color: #222;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+
+      ion-icon {
+        font-size: 30px;
+      }
+    }
+  }
+
+  .audio-timeline {
+    width: 100%;
+    max-width: 360px;
+    background: white;
+    border-radius: 20px;
+    padding: 20px 16px;
+    margin: 0;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+
+    ion-range {
+      width: 100%;
+      --bar-background: #e0e0e0;
+      --bar-background-active: #ff8fab;
+      --knob-background: #ff8fab;
+    }
+
+    .time-display {
+      font-size: 14px;
+      color: #666;
+    }
+  }
+
+  .horizontal-scroll {
+    display: flex;
+    flex-direction: row;
+    gap: 16px;
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 12px;
+    flex-shrink: 1;
+  }
+
+  .shortcut-tile {
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    font-weight: bold;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    transition: transform 0.2s ease;
+    background-color: #ccc;
+
+    ion-icon {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+
+    &:active {
+      transform: scale(0.96);
+    }
+
+    &.full {
+      width: 100%;
+      margin-bottom: 16px;
+      height: 140px;
+      font-size: 18px;
+    }
+
+    &.mini {
+      width: 180px;
+      height: 100px;
+      font-size: 18px;
+      padding: 20px;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    &.blue {
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+    }
+
+    &.shadow {
+      box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    &.previous {
+      background: linear-gradient(135deg, #7ab8ff, #4a90e2);
+    }
+
+    &.next {
+      background: linear-gradient(135deg, #ff9ebb, #ff6fa0);
+    }
+  }
+}
+.plain-header {
+  --background: #ffffff;
+  box-shadow: none;
+  border-bottom: 1px solid #e0e0e0;
+
+  ion-title.header-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2e2e2e;
+    text-align: center;
+  }
+} // <-- ✅ Correctly closes .plain-header here
+
+.empty-state-wrapper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  background: linear-gradient(180deg, #ffe9f3 0%, #d0f0ff 100%);
+}
+
+.empty-state {
+  text-align: center;
+}
+
+.empty-state p {
+  font-size: 18px;
+  color: #444;
+  margin-bottom: 12px;
+}
+
+.empty-state ion-button {
+  width: 70px;
+  height: 70px;
+  font-size: 26px;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
