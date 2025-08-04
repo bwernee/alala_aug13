@@ -1,0 +1,168 @@
+<ion-header>
+  <ion-toolbar color="light" class="plain-header">
+    <ion-buttons slot="start">
+      <ion-button routerLink="/home" fill="clear">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title class="header-title">Progress Tracking</ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="exportData()" fill="clear">
+        <ion-icon name="download-outline" slot="icon-only"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="progress-screen">
+  <!-- Time Period Selector -->
+  <div class="time-selector">
+    <ion-segment [(ngModel)]="selectedPeriod" (ionChange)="onPeriodChange()">
+      <ion-segment-button value="day">
+        <ion-label>Day</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="week">
+        <ion-label>Week</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="month">
+        <ion-label>Month</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="custom">
+        <ion-label>Custom</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <!-- Custom Date Range -->
+  <div class="custom-range" *ngIf="selectedPeriod === 'custom'">
+    <ion-item>
+      <ion-label>From:</ion-label>
+      <ion-datetime [(ngModel)]="customStartDate" presentation="date"></ion-datetime>
+    </ion-item>
+    <ion-item>
+      <ion-label>To:</ion-label>
+      <ion-datetime [(ngModel)]="customEndDate" presentation="date"></ion-datetime>
+    </ion-item>
+  </div>
+
+  <!-- Overall Stats Cards -->
+  <div class="stats-grid">
+    <div class="stat-card accuracy">
+      <div class="stat-icon">🎯</div>
+      <div class="stat-content">
+        <h3>{{ overallStats.accuracy }}%</h3>
+        <p>Overall Accuracy</p>
+      </div>
+    </div>
+
+    <div class="stat-card time">
+      <div class="stat-icon">⏱️</div>
+      <div class="stat-content">
+        <h3>{{ overallStats.avgTimePerCard }}s</h3>
+        <p>Avg Time/Card</p>
+      </div>
+    </div>
+
+    <div class="stat-card cards">
+      <div class="stat-icon">📚</div>
+      <div class="stat-content">
+        <h3>{{ overallStats.totalCards }}</h3>
+        <p>Cards Reviewed</p>
+      </div>
+    </div>
+
+    <div class="stat-card skipped">
+      <div class="stat-icon">⏭️</div>
+      <div class="stat-content">
+        <h3>{{ overallStats.skippedCards }}</h3>
+        <p>Cards Skipped</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Progress Chart -->
+  <div class="chart-section">
+    <h2>Accuracy Over Time</h2>
+    <div class="chart-container" *ngIf="chartLoaded">
+      <canvas #accuracyChart></canvas>
+    </div>
+    <div class="chart-fallback" *ngIf="!chartLoaded">
+      <div class="fallback-message">
+        <ion-icon name="bar-chart-outline"></ion-icon>
+        <p>Chart visualization temporarily unavailable</p>
+        <p class="small-text">Data is still being tracked in the background</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Category Performance -->
+  <div class="category-section">
+    <h2>Category Performance</h2>
+    <div class="category-grid">
+      <div class="category-card" *ngFor="let category of categoryStats">
+        <div class="category-header">
+          <span class="category-icon">{{ category.icon }}</span>
+          <h3>{{ category.name }}</h3>
+        </div>
+        <div class="category-stats">
+          <div class="stat-row">
+            <span>Accuracy:</span>
+            <span class="stat-value">{{ category.accuracy }}%</span>
+          </div>
+          <div class="stat-row">
+            <span>Cards Played:</span>
+            <span class="stat-value">{{ category.cardsPlayed }}</span>
+          </div>
+          <div class="stat-row">
+            <span>Avg Time:</span>
+            <span class="stat-value">{{ category.avgTime }}s</span>
+          </div>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" [style.width.%]="category.accuracy"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Session History -->
+  <div class="session-section">
+    <h2>Recent Sessions</h2>
+    <div class="session-list">
+      <div class="session-item" *ngFor="let session of recentSessions">
+        <div class="session-date">
+          <ion-icon name="calendar-outline"></ion-icon>
+          {{ session.date | date:'short' }}
+        </div>
+        <div class="session-details">
+          <div class="session-stat">
+            <span>{{ session.category }}</span>
+            <span class="accuracy-badge" [class]="getAccuracyClass(session.accuracy)">
+              {{ session.accuracy }}%
+            </span>
+          </div>
+          <div class="session-meta">
+            {{ session.correctAnswers }}/{{ session.totalQuestions }} correct • 
+            {{ session.duration }}min • 
+            {{ session.skipped }} skipped
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Insights & Recommendations -->
+  <div class="insights-section">
+    <h2>Insights & Tips</h2>
+    <div class="insight-cards">
+      <div class="insight-card" *ngFor="let insight of insights">
+        <div class="insight-icon">{{ insight.icon }}</div>
+        <div class="insight-content">
+          <h4>{{ insight.title }}</h4>
+          <p>{{ insight.message }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>
+

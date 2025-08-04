@@ -1,0 +1,123 @@
+<ion-header>
+  <ion-toolbar color="light" class="game-header-toolbar">
+    <ion-buttons slot="start">
+      <ion-button (click)="goHome()" fill="clear" class="back-btn">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title class="game-title">
+      <div class="title-content">
+        <span class="game-emoji">🎯</span>
+        {{ category | titlecase }} Memory Challenge
+      </div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <div class="score-display">
+        <span class="score-number">{{ correctAnswers }}</span>
+        <span class="score-label">Score</span>
+      </div>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="game-screen" fullscreen>
+  <!-- Game Progress Bar -->
+  <div class="progress-container">
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="(currentQuestion / 10) * 100"></div>
+    </div>
+    <div class="question-counter">
+      Question {{ currentQuestion }} of 10
+    </div>
+  </div>
+
+  <div *ngIf="cards.length < 2; else gameContent" class="empty-state-wrapper">
+    <div class="empty-state animated-bounce">
+      <div class="empty-icon">🎯</div>
+      <h2>Need More Cards</h2>
+      <p class="empty-message">You need at least 2 {{ category }} cards to play this memory game.</p>
+      <ion-button color="primary" [routerLink]="'/' + category" expand="block" class="glow-button">
+        <ion-icon name="add" slot="start"></ion-icon>
+        Add More {{ category | titlecase }}
+      </ion-button>
+    </div>
+  </div>
+
+  <ng-template #gameContent>
+    <div class="game-container">
+      <!-- Question Card -->
+      <div class="question-card-wrapper" *ngIf="currentCard">
+        <div class="question-card">
+          <div class="image-container">
+            <div class="image-frame">
+              <img [src]="currentCard.image" [alt]="'Guess this ' + category" 
+                   [class.zoom-in]="imageZoomIn" />
+            </div>
+          </div>
+          
+          <div class="question-text">
+            <h2 *ngIf="category === 'people'" class="animated-text">
+              <span class="question-emoji">👨‍👩‍👧‍👦</span>
+              Who is this?
+            </h2>
+            <h2 *ngIf="category === 'places'" class="animated-text">
+              <span class="question-emoji">🏡</span>
+              What place is this?
+            </h2>
+            <h2 *ngIf="category === 'objects'" class="animated-text">
+              <span class="question-emoji">🧸</span>
+              What is this?
+            </h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Options -->
+      <div class="options-container" *ngIf="!showResult">
+        <div class="options-grid">
+          <ion-button 
+            *ngFor="let option of options; let i = index" 
+            expand="block" 
+            fill="solid"
+            class="option-button"
+            (click)="selectAnswer(option.label)">
+            <span class="shape-icon">{{ getShapeForIndex(i) }}</span>
+            <span class="option-text">{{ option.label }}</span>
+          </ion-button>
+        </div>
+        
+        <ion-button 
+          expand="block" 
+          fill="solid"
+          class="skip-button"
+          (click)="skipCard()">
+          <ion-icon name="arrow-forward" slot="start"></ion-icon>
+          Skip This One
+        </ion-button>
+      </div>
+    </div>
+  </ng-template>
+</ion-content>
+
+<!-- Result Modal -->
+<div *ngIf="showResult" class="result-overlay">
+  <div class="result-modal">
+    <div class="result-icon" [class.correct]="isCorrect">
+      <ion-icon [name]="isCorrect ? 'checkmark-circle' : 'heart'"></ion-icon>
+    </div>
+    
+    <h2 *ngIf="isCorrect">Correct! 🎉</h2>
+    <h2 *ngIf="!isCorrect">That's okay! 💙</h2>
+    
+    <p *ngIf="!isCorrect" class="correct-answer">
+      The answer was: <strong>{{ currentCard.label }}</strong>
+    </p>
+    
+    <ion-button expand="block" color="primary" (click)="continueGame()">
+      Next Question
+    </ion-button>
+  </div>
+</div>
+
+
+

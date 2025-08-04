@@ -1,0 +1,113 @@
+.settings-container {
+  padding: 20px;
+}
+
+.profile-section {
+  margin-bottom: 30px;
+
+  .profile-header {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    background: var(--ion-color-light);
+    border-radius: 12px;
+
+    .profile-icon {
+      font-size: 60px;
+      color: var(--ion-color-primary);
+      margin-right: 20px;
+    }
+
+    .profile-info {
+      h2 {
+        margin: 0;
+        color: var(--ion-color-primary);
+        font-weight: bold;
+      }
+
+      p {
+        margin: 5px 0 0 0;
+        color: var(--ion-color-medium);
+      }
+    }
+  }
+}
+
+.qr-section {
+  margin-bottom: 30px;
+
+  ion-card {
+    --border-radius: 12px;
+
+    ion-card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  }
+
+  .qr-display {
+    margin-top: 20px;
+    text-align: center;
+
+    .qr-container {
+      padding: 20px;
+      border: 2px solid var(--ion-color-light);
+      border-radius: 12px;
+      background: white;
+
+      .qr-image {
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+
+      .qr-description {
+        color: var(--ion-color-dark);
+        margin: 15px 0 10px 0;
+        font-weight: 500;
+      }
+
+      .qr-data {
+        color: var(--ion-color-medium);
+        font-size: 12px;
+        word-break: break-all;
+        display: block;
+        margin-top: 10px;
+        padding: 10px;
+        background: var(--ion-color-light);
+        border-radius: 6px;
+      }
+    }
+
+    .qr-placeholder {
+      padding: 40px;
+      border: 2px dashed var(--ion-color-medium);
+      border-radius: 12px;
+      background: var(--ion-color-light);
+
+      ion-icon {
+        font-size: 80px;
+        color: var(--ion-color-medium);
+        margin-bottom: 10px;
+      }
+
+      p {
+        color: var(--ion-color-medium);
+        margin: 10px 0;
+      }
+    }
+  }
+}
+
+.settings-options {
+  ion-list {
+    border-radius: 12px;
+  }
+
+  ion-item {
+    --border-radius: 8px;
+    margin-bottom: 10px;
+  }
+}

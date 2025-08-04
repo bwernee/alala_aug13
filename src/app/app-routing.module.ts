@@ -4,23 +4,75 @@ import { PreloadAllModules, RouterModule, Routes } from '@angular/router';
 const routes: Routes = [
   {
     path: '',
-    redirectTo: 'home',
+    redirectTo: 'login',
     pathMatch: 'full'
+  },
+  {
+    path: 'login',
+    loadChildren: () => import('./pages/login/login.module').then(m => m.LoginPageModule)
+  },
+  {
+    path: 'signup',
+    loadChildren: () => import('./pages/signup/signup.module').then(m => m.SignupPageModule)
   },
   {
     path: 'home',
     loadChildren: () => import('./pages/home/home.module').then(m => m.HomePageModule)
   },
   {
+    path: 'settings',
+    loadChildren: () => import('./pages/settings/settings.module').then(m => m.SettingsPageModule)
+  },
+  {
     path: 'people',
     loadChildren: () => import('./pages/people/people.module').then( m => m.PeoplePageModule)
   },
   {
+    path: 'objects',
+    loadChildren: () => import('./pages/objects/objects.module').then( m => m.ObjectsPageModule)
+  },
+  {
+    path: 'places',
+    loadChildren: () => import('./pages/places/places.module').then( m => m.PlacesPageModule)
+  },
+  
+  {
     path: 'add-flashcard',
     loadChildren: () => import('./add-flashcard/add-flashcard.module').then( m => m.AddFlashcardPageModule)
   },
-  
+  {
+    path: 'flashcard-games',
+    loadChildren: () => import('./pages/flashcard-games/flashcard-games.module').then(m => m.FlashcardGamesPageModule)
+  },
+    {
+    path: 'progress',
+    loadChildren: () => import('./pages/progress/progress.module').then( m => m.ProgressPageModule)
+  },
 
+ {
+    path: 'name-that-memory/:category',
+    loadChildren: () => import('./pages/name-that-memory/name-that-memory.module').then(m => m.NameThatMemoryPageModule)
+  },
+  {
+    path: 'mini-games',
+    loadChildren: () => import('./pages/mini-games/mini-games.module').then( m => m.MiniGamesPageModule)
+  },
+  {
+    path: 'memory-matching',
+    loadChildren: () => import('./pages/memory-matching/memory-matching.module').then( m => m.MemoryMatchingPageModule)
+  },
+  {
+    path: 'color-sequence',
+    loadChildren: () => import('./pages/color-sequence/color-sequence.module').then( m => m.ColorSequencePageModule)
+  },
+  {
+    path: 'word-association',
+    loadChildren: () => import('./pages/word-association/word-association.module').then( m => m.WordAssociationPageModule)
+  },
+  {
+    path: 'category-match',
+    loadChildren: () => import('./pages/category-match/category-match.module').then( m => m.CategoryMatchPageModule)
+  }
 ];
 
 @NgModule({

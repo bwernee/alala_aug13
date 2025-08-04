@@ -104,12 +104,16 @@ export class PeoplePage implements OnInit {
     });
 
     modal.onDidDismiss().then((result) => {
-  if (result.data) {
-    const newCard = result.data;
-    this.peopleCards.push(newCard);
-    this.setCard(this.peopleCards.length - 1); // show newly added
-  }
-});
+      console.log('Modal dismissed with result:', result);
+      if (result.data) {
+        const newCard = result.data;
+        console.log('Adding new card:', newCard);
+        this.peopleCards.push(newCard);
+        // Also save to localStorage to ensure persistence
+        localStorage.setItem('peopleCards', JSON.stringify(this.peopleCards));
+        this.setCard(this.peopleCards.length - 1); // show newly added
+      }
+    });
 
     await modal.present();
   }

@@ -1,0 +1,120 @@
+<ion-header>
+  <ion-toolbar color="light" class="game-header-toolbar">
+    <ion-buttons slot="start">
+      <ion-button (click)="goHome()" fill="clear" class="back-btn">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title class="game-title">
+      <div class="title-content">
+        <span class="game-emoji">🎯</span>
+        Category Match Challenge
+      </div>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="game-screen" fullscreen>
+  <!-- Game Progress -->
+  <div class="progress-container">
+    <div class="progress-bar">
+      <div class="progress-fill" [style.width.%]="(currentQuestion / totalQuestions) * 100"></div>
+    </div>
+    <div class="question-counter">
+      Question {{ currentQuestion }} of {{ totalQuestions }}
+    </div>
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="gameCards.length < 3; else gameContent" class="empty-state-wrapper">
+    <div class="empty-state animated-bounce">
+      <div class="empty-icon">🎯</div>
+      <h2>Need More Cards</h2>
+      <p class="empty-message">You need cards in all three categories (People, Places, Objects) to play this game.</p>
+      <ion-button color="primary" routerLink="/home" expand="block" class="glow-button">
+        <ion-icon name="add" slot="start"></ion-icon>
+        Add More Cards
+      </ion-button>
+    </div>
+  </div>
+
+  <ng-template #gameContent>
+    <div class="game-container" *ngIf="gameStarted">
+      <!-- Current Card Display -->
+      <div class="question-card-wrapper" *ngIf="currentCard">
+        <div class="question-card">
+          <div class="image-container">
+            <div class="image-frame">
+              <img [src]="currentCard.image" [alt]="currentCard.label" />
+            </div>
+          </div>
+          
+          <div class="question-text">
+            <h2 class="animated-text">
+              <span class="question-emoji">🤔</span>
+              Which category does this belong to?
+            </h2>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Selection -->
+      <div class="category-selection" *ngIf="!showResult">
+        <div class="category-options">
+          <div class="category-option" 
+               *ngFor="let category of categories"
+               (click)="selectCategory(category.name)"
+               [style.background-color]="category.color">
+            <div class="category-icon">{{ category.icon }}</div>
+            <h3>{{ category.name | titlecase }}</h3>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-template>
+</ion-content>
+
+<!-- Result Modal -->
+<div *ngIf="showResult" class="result-overlay">
+  <div class="result-modal">
+    <div class="result-icon" [class.correct]="isCorrect">
+      <span *ngIf="isCorrect">✅</span>
+      <span *ngIf="!isCorrect">💙</span>
+    </div>
+    
+    <h2 *ngIf="isCorrect">Correct! 🎉</h2>
+    <h2 *ngIf="!isCorrect">That's okay! 💙</h2>
+    
+    <p *ngIf="!isCorrect" class="correct-answer">
+      The correct category was: <strong>{{ currentCard?.category }}</strong>
+    </p>
+    
+    <ion-button expand="block" color="primary" (click)="continueGame()">
+      Next Question
+    </ion-button>
+  </div>
+</div>
+
+<!-- Game Complete Modal Overlay -->
+<div *ngIf="showGameComplete" class="result-overlay">
+  <div class="result-modal">
+    <div class="result-icon">
+      {{ getEncouragingIcon() }}
+    </div>
+    
+    <h2>Game Complete! 🎯</h2>
+    
+    <p class="encouragement">
+      {{ getEncouragingMessage() }}
+    </p>
+    
+    <div class="game-actions">
+      <ion-button expand="block" color="primary" (click)="playAgain()">
+        Play Again
+      </ion-button>
+      <ion-button expand="block" fill="outline" color="primary" (click)="finishGame()">
+        Exit Game
+      </ion-button>
+    </div>
+  </div>
+</div>

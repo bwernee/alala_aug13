@@ -1,15 +1,15 @@
 <ion-header>
   <ion-toolbar color="light" class="plain-header">
-        <ion-buttons slot="start">
-<ion-button (click)="closeModal()" fill="clear">
-  <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
-</ion-button>
+    <ion-buttons slot="start">
+      <ion-button (click)="closeModal()" fill="clear">
+        <ion-icon slot="icon-only" name="arrow-back-outline"></ion-icon>
+      </ion-button>
     </ion-buttons>
     <ion-title class="header-title">Add Flashcard</ion-title>
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="add-flashcard-page">
+<ion-content class="add-flashcard-page" [scrollY]="true">
   <div class="form-wrapper">
 
     <!-- Name Input -->
@@ -23,16 +23,16 @@
       <img *ngIf="image" [src]="image" alt="Preview" />
       <ion-grid>
         <ion-row>
-          <ion-col>
+          <ion-col size="6">
             <ion-button expand="block" color="tertiary" (click)="takePhoto()">
               <ion-icon slot="start" name="camera"></ion-icon>
-              Take Photo
+              Photo
             </ion-button>
           </ion-col>
-          <ion-col>
+          <ion-col size="6">
             <ion-button expand="block" color="primary" (click)="selectImage()">
               <ion-icon slot="start" name="image"></ion-icon>
-              Choose from Gallery
+              Gallery
             </ion-button>
           </ion-col>
         </ion-row>
@@ -43,25 +43,45 @@
     <div class="audio-section">
       <ion-grid>
         <ion-row>
-          <ion-col>
-            <ion-button expand="block" color="medium" (click)="recordAudio()">
-              <ion-icon slot="start" name="mic"></ion-icon>
-              Record Audio
+          <ion-col size="6">
+            <ion-button 
+              expand="block" 
+              [color]="isRecording ? 'danger' : 'medium'" 
+              (click)="recordAudio()"
+              [disabled]="mediaService.isCurrentlyRecording() && !isRecording">
+              <ion-icon slot="start" [name]="isRecording ? 'stop' : 'mic'"></ion-icon>
+              {{ isRecording ? 'Stop' : 'Record' }}
             </ion-button>
           </ion-col>
-          <ion-col>
+          <ion-col size="6">
             <ion-button expand="block" color="dark" (click)="selectAudio()">
               <ion-icon slot="start" name="musical-notes"></ion-icon>
-              Choose from File
+              Audio
             </ion-button>
           </ion-col>
         </ion-row>
       </ion-grid>
 
-      <audio *ngIf="audio" controls [src]="audio" style="margin-top: 10px;"></audio>
+      <div *ngIf="isRecording" class="recording-indicator">
+        <ion-icon name="radio-button-on" color="danger"></ion-icon>
+        <span>Recording...</span>
+      </div>
+
+      <div *ngIf="audio && !isRecording" class="audio-preview">
+        <audio controls [src]="audio"></audio>
+        <p>Voice recording ready</p>
+      </div>
     </div>
 
     <!-- Save Button -->
-    <ion-button expand="block" color="success" (click)="saveFlashcard()">Save Flashcard</ion-button>
+    <ion-button 
+      expand="block" 
+      color="success" 
+      class="save-button"
+      (click)="saveFlashcard()">
+      <ion-icon slot="start" name="save"></ion-icon>
+      Save Flashcard
+    </ion-button>
+
   </div>
 </ion-content>

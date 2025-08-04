@@ -1,8 +1,17 @@
 import { Injectable } from '@angular/core';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { Capacitor } from '@capacitor/core';
+
+declare var Media: any;
 
 @Injectable({ providedIn: 'root' })
 export class MediaService {
+  private mediaRec: any;
+  private fileName: string = '';
+  private mediaRecorder: MediaRecorder | null = null;
+  private audioChunks: BlobPart[] = [];
+  private isRecording: boolean = false;
+
   constructor() {}
 
   async takePhoto(): Promise<string> {
@@ -23,7 +32,125 @@ export class MediaService {
     return image.dataUrl!;
   }
 
-  async recordAudio(): Promise<void> {
-    alert("You need to use a Cordova plugin or custom web component for audio recording.");
+  async recordAudio(): Promise<string> {
+    if (this.isRecording) {
+      throw new Error('Already recording');
+    }
+
+    return new Promise(async (resolve, reject) => {
+      try {
+        if (Capacitor.isNativePlatform()) {
+          // Native platform recording
+          this.fileName = 'voice_recording_' + new Date().getTime() + '.m4a';
+          const filePath = this.fileName;
+          
+          this.mediaRec = new Media(filePath,
+            () => {
+              console.log('Recording success');
+              this.isRecording = false;
+              resolve(filePath);
+            },
+            (error: any) => {
+              console.error('Recording error:', error);
+              this.isRecording = false;
+              reject(error);
+            }
+          );
+          
+          this.mediaRec.startRecord();
+          this.isRecording = true;
+          
+        } else {
+          // Web platform recording
+          const stream = await navigator.mediaDevices.getUserMedia({ 
+            audio: {
+              echoCancellation: true,
+              noiseSuppression: true,
+              sampleRate: 44100
+            } 
+          });
+          
+          this.mediaRecorder = new MediaRecorder(stream, {
+            mimeType: 'audio/webm;codecs=opus'
+          });
+          
+          this.audioChunks = [];
+          
+          this.mediaRecorder.ondataavailable = (event) => {
+            if (event.data.size > 0) {
+              this.audioChunks.push(event.data);
+            }
+          };
+
+          this.mediaRecorder.onstop = () => {
+            const blob = new Blob(this.audioChunks, { type: 'audio/webm' });
+            const audioUrl = URL.createObjectURL(blob);
+            
+            // Save to localStorage for persistence
+            const reader = new FileReader();
+            reader.onload = () => {
+              const base64 = reader.result as string;
+              const timestamp = new Date().getTime();
+              localStorage.setItem(`voice_recording_${timestamp}`, base64);
+              resolve(audioUrl);
+            };
+            reader.readAsDataURL(blob);
+            
+            // Stop all tracks
+            stream.getTracks().forEach(track => track.stop());
+            this.isRecording = false;
+          };
+
+          this.mediaRecorder.onerror = (event) => {
+            console.error('MediaRecorder error:', event);
+            stream.getTracks().forEach(track => track.stop());
+            this.isRecording = false;
+            reject(event);
+          };
+
+          this.mediaRecorder.start(1000); // Collect data every second
+          this.isRecording = true;
+          
+          // Don't auto-resolve, wait for stopRecording to be called
+        }
+        
+      } catch (error) {
+        console.error('Failed to start recording:', error);
+        this.isRecording = false;
+        reject(error);
+      }
+    });
+  }
+
+  async stopRecording(): Promise<string> {
+    return new Promise((resolve, reject) => {
+      if (!this.isRecording) {
+        reject(new Error('Not currently recording'));
+        return;
+      }
+
+      if (Capacitor.isNativePlatform()) {
+        if (this.mediaRec) {
+          this.mediaRec.stopRecord();
+          this.mediaRec.release();
+          const filePath = this.fileName;
+          this.isRecording = false;
+          resolve(filePath);
+        } else {
+          reject(new Error('No active recording'));
+        }
+      } else {
+        if (this.mediaRecorder && this.mediaRecorder.state === 'recording') {
+          this.mediaRecorder.stop();
+          // The onstop event will handle the resolve
+        } else {
+          reject(new Error('No active recording'));
+        }
+      }
+    });
+  }
+
+  isCurrentlyRecording(): boolean {
+    return this.isRecording;
   }
 }
