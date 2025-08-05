@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { Platform } from '@ionic/angular';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 import { FilePicker } from '@capawesome/capacitor-file-picker';
@@ -17,6 +17,16 @@ export class AddFlashcardPage {
   audio: string | null = null;
   isRecording: boolean = false;
   category: string | null = null;
+  
+  // Audio playback properties
+  isPlaying: boolean = false;
+  currentTime: number = 0;
+  audioDuration: number = 0;
+  recordingTime: string = '00:00';
+  private recordingInterval: any;
+  private recordingStartTime: number = 0;
+  
+  @ViewChild('audioPlayer', { static: false }) audioPlayer!: ElementRef<HTMLAudioElement>;
 
   constructor(
     private platform: Platform, 
@@ -74,38 +84,144 @@ export class AddFlashcardPage {
     if (this.isRecording) {
       // Stop recording
       try {
-        this.audio = await this.mediaService.stopRecording();
+        console.log('Stopping recording...');
+        clearInterval(this.recordingInterval);
+        
+        const audioUrl = await this.mediaService.stopRecording();
+        
+        // Update UI state
         this.isRecording = false;
-        console.log('Recording stopped, audio URL:', this.audio);
+        this.recordingTime = '00:00';
+        this.audio = audioUrl;
+        
+        console.log('Recording stopped successfully, audio URL:', this.audio);
+        
+        // Auto-load the audio for preview
+        setTimeout(() => {
+          if (this.audioPlayer) {
+            this.onAudioLoaded();
+          }
+        }, 200);
+        
       } catch (err) {
         console.error('Stop recording failed', err);
         alert('Failed to stop recording.');
         this.isRecording = false;
+        clearInterval(this.recordingInterval);
+        this.recordingTime = '00:00';
       }
     } else {
       // Start recording
       try {
-        // Check for microphone permission first
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          throw new Error('Media recording not supported');
-        }
-
+        console.log('Starting recording...');
         this.isRecording = true;
         this.audio = null; // Clear previous audio
+        this.isPlaying = false; // Reset playback state
+        this.currentTime = 0;
+        this.audioDuration = 0;
+        this.recordingStartTime = Date.now();
         
-        // Start recording (this will not resolve until stopped)
-        this.mediaService.recordAudio().catch((err) => {
-          console.error('Recording failed', err);
-          alert('Failed to record audio. Please check microphone permissions.');
-          this.isRecording = false;
-        });
+        // Start timer
+        this.recordingInterval = setInterval(() => {
+          const elapsed = Math.floor((Date.now() - this.recordingStartTime) / 1000);
+          const minutes = Math.floor(elapsed / 60);
+          const seconds = elapsed % 60;
+          this.recordingTime = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }, 1000);
         
+        // Start recording (don't await - let it run in background)
+        this.mediaService.recordAudio()
+          .catch((err) => {
+            console.error('Recording failed', err);
+            alert('Failed to record audio. Please check microphone permissions.');
+            this.isRecording = false;
+            clearInterval(this.recordingInterval);
+            this.recordingTime = '00:00';
+          });
+          
       } catch (err) {
         console.error('Recording failed', err);
         alert('Failed to record audio. Please check microphone permissions.');
         this.isRecording = false;
+        clearInterval(this.recordingInterval);
+        this.recordingTime = '00:00';
       }
     }
+  }
+
+  startNewRecording() {
+    // Clear current audio and start fresh recording
+    this.audio = null;
+    this.isPlaying = false;
+    this.currentTime = 0;
+    this.audioDuration = 0;
+    this.recordAudio();
+  }
+
+  togglePlayback() {
+    if (!this.audioPlayer) return;
+    
+    const audio = this.audioPlayer.nativeElement;
+    
+    if (this.isPlaying) {
+      audio.pause();
+      this.isPlaying = false;
+    } else {
+      audio.play().then(() => {
+        this.isPlaying = true;
+      }).catch((error) => {
+        console.error('Audio play failed:', error);
+        this.isPlaying = false;
+      });
+    }
+  }
+
+  seekAudio(event: any) {
+    if (this.audioPlayer) {
+      this.audioPlayer.nativeElement.currentTime = event.detail.value;
+    }
+  }
+
+  onAudioLoaded() {
+    if (this.audioPlayer) {
+      this.audioDuration = this.audioPlayer.nativeElement.duration || 0;
+      console.log('Audio loaded, duration:', this.audioDuration);
+    }
+  }
+
+  onTimeUpdate() {
+    if (this.audioPlayer) {
+      this.currentTime = this.audioPlayer.nativeElement.currentTime || 0;
+    }
+  }
+
+  onAudioEnded() {
+    this.isPlaying = false;
+    this.currentTime = 0;
+    if (this.audioPlayer) {
+      this.audioPlayer.nativeElement.currentTime = 0;
+    }
+  }
+
+  onAudioPause() {
+    this.isPlaying = false;
+  }
+
+  onAudioPlay() {
+    this.isPlaying = true;
+  }
+
+  removeAudio() {
+    this.audio = null;
+    this.isPlaying = false;
+    this.currentTime = 0;
+    this.audioDuration = 0;
+  }
+
+  formatTime(time: number): string {
+    const minutes = Math.floor(time / 60);
+    const seconds = Math.floor(time % 60);
+    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
   }
 
   saveFlashcard() {

@@ -373,3 +373,100 @@
     }
   }
 }
+
+// Quick Progress Summary Styles (moved from home)
+.progress-summary-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  
+  .summary-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 15px;
+    
+    .summary-stat {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      
+      .stat-icon {
+        font-size: 24px;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(102, 126, 234, 0.1);
+        border-radius: 12px;
+      }
+      
+      .stat-info {
+        display: flex;
+        flex-direction: column;
+        
+        .stat-number {
+          font-size: 18px;
+          font-weight: 700;
+          color: #333;
+          line-height: 1;
+        }
+        
+        .stat-label {
+          font-size: 11px;
+          color: #666;
+          font-weight: 500;
+        }
+      }
+    }
+  }
+  
+  .view-details-btn {
+    --color: #667eea;
+    font-weight: 600;
+    font-size: 12px;
+    margin: 0;
+    width: 100%;
+    justify-content: space-between;
+    
+    ion-icon {
+      font-size: 14px;
+    }
+  }
+}
+
+// Mobile adjustments for progress summary
+@media (max-width: 480px) {
+  .progress-summary-card {
+    padding: 15px;
+    
+    .summary-stats {
+      gap: 10px;
+      
+      .summary-stat {
+        gap: 8px;
+        
+        .stat-icon {
+          font-size: 20px;
+          width: 35px;
+          height: 35px;
+        }
+        
+        .stat-info {
+          .stat-number {
+            font-size: 16px;
+          }
+          
+          .stat-label {
+            font-size: 10px;
+          }
+        }
+      }
+    }
+  }
+}
+

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
-import { ModalController } from '@ionic/angular';
 import { PeopleService } from '../../services/people.service';
+import { ModalController } from '@ionic/angular';
 
 @Component({
   selector: 'app-people',
@@ -12,6 +12,7 @@ export class PeoplePage implements OnInit {
   peopleCards: any[] = [];
   currentCard: any = null;
   currentIndex: number = 0;
+  isPatientMode: boolean = false;
 
   currentAudio: HTMLAudioElement | null = null;
   isPlaying: boolean = false;
@@ -24,10 +25,16 @@ export class PeoplePage implements OnInit {
   ) {}
 
   ngOnInit() {
+    this.loadPatientMode();
     this.peopleCards = this.peopleService.getCards();
     if (this.peopleCards.length > 0) {
       this.setCard(0);
     }
+  }
+
+  loadPatientMode() {
+    const patientMode = localStorage.getItem('patientMode');
+    this.isPatientMode = patientMode === 'true';
   }
 
   setCard(index: number) {
@@ -109,27 +116,26 @@ export class PeoplePage implements OnInit {
         const newCard = result.data;
         console.log('Adding new card:', newCard);
         this.peopleCards.push(newCard);
-        // Also save to localStorage to ensure persistence
         localStorage.setItem('peopleCards', JSON.stringify(this.peopleCards));
-        this.setCard(this.peopleCards.length - 1); // show newly added
+        this.setCard(this.peopleCards.length - 1);
       }
     });
 
     await modal.present();
   }
+
   deleteCurrentCard() {
-  if (this.peopleCards.length === 0) return;
+    if (this.peopleCards.length === 0) return;
 
-  this.peopleCards.splice(this.currentIndex, 1);
-  localStorage.setItem('peopleCards', JSON.stringify(this.peopleCards));
+    this.peopleCards.splice(this.currentIndex, 1);
+    localStorage.setItem('peopleCards', JSON.stringify(this.peopleCards));
 
-  if (this.peopleCards.length > 0) {
-    this.setCard(this.currentIndex % this.peopleCards.length);
-  } else {
-    this.currentCard = null;
+    if (this.peopleCards.length > 0) {
+      this.setCard(this.currentIndex % this.peopleCards.length);
+    } else {
+      this.currentCard = null;
+    }
+
+    this.stopAudio();
   }
-
-  this.stopAudio();
-}
-
 }

@@ -48,7 +48,7 @@
               expand="block" 
               [color]="isRecording ? 'danger' : 'medium'" 
               (click)="recordAudio()"
-              [disabled]="mediaService.isCurrentlyRecording() && !isRecording">
+              class="record-button">
               <ion-icon slot="start" [name]="isRecording ? 'stop' : 'mic'"></ion-icon>
               {{ isRecording ? 'Stop' : 'Record' }}
             </ion-button>
@@ -62,14 +62,75 @@
         </ion-row>
       </ion-grid>
 
-      <div *ngIf="isRecording" class="recording-indicator">
-        <ion-icon name="radio-button-on" color="danger"></ion-icon>
-        <span>Recording...</span>
+      <!-- Recording UI - Mobile-style -->
+      <div *ngIf="isRecording" class="recording-ui">
+        <div class="recording-visualizer">
+          <div class="pulse-ring"></div>
+          <div class="pulse-ring delay-1"></div>
+          <div class="pulse-ring delay-2"></div>
+          <ion-icon name="mic" class="mic-icon"></ion-icon>
+        </div>
+        <div class="recording-text">
+          <h3>Recording...</h3>
+          <p>Tap stop when finished</p>
+        </div>
+        <div class="recording-timer">
+          <span class="timer-dot"></span>
+          <span class="timer-text">{{ recordingTime }}</span>
+        </div>
       </div>
 
-      <div *ngIf="audio && !isRecording" class="audio-preview">
-        <audio controls [src]="audio"></audio>
-        <p>Voice recording ready</p>
+      <!-- Enhanced Audio Preview with Re-record Option -->
+      <div *ngIf="audio && !isRecording" class="audio-player">
+        <div class="player-header">
+          <ion-icon name="musical-notes" color="primary"></ion-icon>
+          <span>Voice Recording</span>
+          <div class="header-actions">
+            <ion-button fill="clear" size="small" (click)="startNewRecording()" color="warning">
+              <ion-icon name="refresh" slot="icon-only"></ion-icon>
+            </ion-button>
+            <ion-button fill="clear" size="small" (click)="removeAudio()" color="danger">
+              <ion-icon name="trash" slot="icon-only"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+        
+        <div class="player-controls">
+          <ion-button fill="clear" (click)="togglePlayback()">
+            <ion-icon [name]="isPlaying ? 'pause' : 'play'" color="primary"></ion-icon>
+          </ion-button>
+          
+          <div class="progress-container">
+            <ion-range
+              min="0"
+              [max]="audioDuration"
+              [value]="currentTime"
+              (ionChange)="seekAudio($event)"
+              color="primary">
+            </ion-range>
+            <div class="time-display">
+              <span>{{ formatTime(currentTime) }}</span>
+              <span>{{ formatTime(audioDuration) }}</span>
+            </div>
+          </div>
+        </div>
+        
+        <div class="audio-actions">
+          <p class="preview-text">
+            <ion-icon name="headset" color="primary"></ion-icon>
+            Preview your recording before saving
+          </p>
+        </div>
+        
+        <audio #audioPlayer 
+               [src]="audio" 
+               (loadedmetadata)="onAudioLoaded()" 
+               (timeupdate)="onTimeUpdate()" 
+               (ended)="onAudioEnded()"
+               (pause)="onAudioPause()"
+               (play)="onAudioPlay()"
+               style="display: none;">
+        </audio>
       </div>
     </div>
 

@@ -1,8 +1,13 @@
-<ion-content class="game-home-screen" fullscreen>
-  <ion-header>
+<ion-header>
   <ion-toolbar color="primary">
-    <ion-title>Memory Care</ion-title>
+    <ion-title>alala</ion-title>
     <ion-buttons slot="end">
+      <ion-button 
+        fill="clear" 
+        [color]="isPatientMode ? 'success' : 'light'"
+        (click)="togglePatientMode()">
+        <ion-icon [name]="isPatientMode ? 'lock-closed' : 'lock-open'" slot="icon-only"></ion-icon>
+      </ion-button>
       <ion-button routerLink="/settings" fill="clear">
         <ion-icon name="settings-outline" slot="icon-only"></ion-icon>
       </ion-button>
@@ -10,65 +15,106 @@
   </ion-toolbar>
 </ion-header>
 
-<ion-content class="game-home-screen" fullscreen>
-  <!-- Game Header -->
+<ion-content class="game-home-screen" [scrollEvents]="true" [fullscreen]="true">
+  <!-- Floating Background Elements -->
+  <div class="floating-circles">
+    <div class="floating-circle circle-1"></div>
+    <div class="floating-circle circle-2"></div>
+    <div class="floating-circle circle-3"></div>
+  </div>
+
+  <div class="floating-elements">
+    <div class="floating-emoji emoji-1">🧠</div>
+    <div class="floating-emoji emoji-2">💭</div>
+    <div class="floating-emoji emoji-3">❤️</div>
+    <div class="floating-emoji emoji-4">🌟</div>
+  </div>
+
+  <!-- Patient Mode Card -->
+  <div class="patient-mode-section" *ngIf="!isPatientMode">
+    <div class="patient-mode-card">
+      <div class="mode-info">
+        <div class="mode-icon">
+          <ion-icon name="person-circle" color="primary"></ion-icon>
+        </div>
+        <div class="mode-text">
+          <h3>Patient Mode Available</h3>
+          <p>Simplified interface for memory care</p>
+        </div>
+      </div>
+      <ion-button 
+        color="primary" 
+        size="small"
+        (click)="togglePatientMode()">
+        Enable
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Profile Header -->
   <div class="game-header">
     <div class="profile-bubble">
-      <img src="assets/people/daughter.png" alt="Profile" class="profile-avatar">
+      <img src="assets/images/profile-placeholder.png" alt="Profile" class="profile-avatar">
       <div class="welcome-badge">
-        <h1>Welcome back, {{username}}!</h1>
-        <p>Ready to play? 🎮</p>
+        <h1>Welcome Back!</h1>
+        <p>Ready to explore your memories?</p>
       </div>
     </div>
   </div>
 
-  <!-- Overall Stats - Top -->
-  <div class="stats-overview">
-    <div class="stats-grid">
-      <div class="stat-card accuracy">
-        <div class="stat-icon">�</div>
-        <div class="stat-content">
-          <h3>{{ overallStats.accuracy }}%</h3>
-          <p>Accuracy</p>
+  <!-- Quick Progress Summary -->
+  <div class="game-section">
+    <div class="section-header-text">
+      <h2>📊 Today's Progress</h2>
+      <p>Quick overview of your activity</p>
+    </div>
+    
+    <div class="progress-summary-card">
+      <div class="summary-stats">
+        <div class="summary-stat">
+          <div class="stat-icon">🎯</div>
+          <div class="stat-info">
+            <span class="stat-number">85%</span>
+            <span class="stat-label">Accuracy</span>
+          </div>
+        </div>
+        
+        <div class="summary-stat">
+          <div class="stat-icon">📚</div>
+          <div class="stat-info">
+            <span class="stat-number">12</span>
+            <span class="stat-label">Cards Today</span>
+          </div>
+        </div>
+        
+        <div class="summary-stat">
+          <div class="stat-icon">⏱️</div>
+          <div class="stat-info">
+            <span class="stat-number">8s</span>
+            <span class="stat-label">Avg Time</span>
+          </div>
         </div>
       </div>
-
-      <div class="stat-card cards">
-        <div class="stat-icon">📚</div>
-        <div class="stat-content">
-          <h3>{{ overallStats.totalCards }}</h3>
-          <p>Cards Played</p>
-        </div>
-      </div>
-
-      <div class="stat-card time">
-        <div class="stat-icon">⏱️</div>
-        <div class="stat-content">
-          <h3>{{ overallStats.avgTimePerCard }}s</h3>
-          <p>Avg Time</p>
-        </div>
-      </div>
-
-      <div class="stat-card sessions">
-        <div class="stat-icon">🎮</div>
-        <div class="stat-content">
-          <h3>{{ recentSessionsCount }}</h3>
-          <p>Sessions</p>
-        </div>
-      </div>
+      
+      <ion-button 
+        fill="clear" 
+        size="small" 
+        routerLink="/progress"
+        class="view-details-btn">
+        View Full Report
+        <ion-icon name="chevron-forward" slot="end"></ion-icon>
+      </ion-button>
     </div>
   </div>
 
   <!-- Memory Categories Section -->
   <div class="game-section">
-    <div class="section-header">
-      <div class="section-icon">🧠</div>
-      <h2>Memory Categories</h2>
-      <p>Practice with familiar faces and places</p>
+    <div class="section-header-text">
+      <h2>🧠 Memory Categories</h2>
+      <p>Explore your personal memories</p>
     </div>
     
     <div class="game-grid memory-categories">
-      <!-- People -->
       <div class="game-card people-game" routerLink="/people">
         <div class="card-glow"></div>
         <div class="game-icon">👨‍👩‍👧‍👦</div>
@@ -76,11 +122,10 @@
         <p>Family & Friends</p>
         <div class="play-button">
           <ion-icon name="play"></ion-icon>
-          PLAY
+          View
         </div>
       </div>
 
-      <!-- Places -->
       <div class="game-card places-game" routerLink="/places">
         <div class="card-glow"></div>
         <div class="game-icon">🏡</div>
@@ -88,19 +133,18 @@
         <p>Special Locations</p>
         <div class="play-button">
           <ion-icon name="play"></ion-icon>
-          PLAY
+          View
         </div>
       </div>
 
-      <!-- Objects -->
       <div class="game-card objects-game" routerLink="/objects">
         <div class="card-glow"></div>
         <div class="game-icon">🧸</div>
         <h3>Objects</h3>
-        <p>Important Items</p>
+        <p>Meaningful Items</p>
         <div class="play-button">
           <ion-icon name="play"></ion-icon>
-          PLAY
+          View
         </div>
       </div>
     </div>
@@ -108,22 +152,31 @@
 
   <!-- Media Albums Section -->
   <div class="game-section">
-    <div class="section-header">
-      <div class="section-icon">📺</div>
-      <h2>Media Albums</h2>
-      <p>Watch and remember together</p>
+    <div class="section-header-text">
+      <h2>📸 Media Albums</h2>
+      <p>Photos and videos collection</p>
     </div>
     
     <div class="game-grid media-albums">
-      <!-- Videos -->
-      <div class="game-card videos-game" routerLink="/videos">
+      <div class="game-card memory-game" routerLink="/memories">
         <div class="card-glow"></div>
-        <div class="game-icon">�</div>
-        <h3>Videos</h3>
-        <p>Memory Videos</p>
+        <div class="game-icon">📷</div>
+        <h3>Photo Memories</h3>
+        <p>Browse your photo collection</p>
         <div class="play-button">
           <ion-icon name="play"></ion-icon>
-          WATCH
+          Browse
+        </div>
+      </div>
+
+      <div class="game-card mini-games" routerLink="/videos">
+        <div class="card-glow"></div>
+        <div class="game-icon">🎬</div>
+        <h3>Video Memories</h3>
+        <p>Watch special moments</p>
+        <div class="play-button">
+          <ion-icon name="play"></ion-icon>
+          Watch
         </div>
       </div>
     </div>
@@ -131,75 +184,111 @@
 
   <!-- Brain Games Section -->
   <div class="game-section">
-    <div class="section-header">
-      <div class="section-icon">🎲</div>
-      <h2>Brain Games</h2>
-      <p>Fun challenges and exercises</p>
+    <div class="section-header-text">
+      <h2>🎮 Brain Games</h2>
+      <p>Fun cognitive exercises</p>
     </div>
     
     <div class="game-grid brain-games">
-      <!-- Name That Memory -->
-      <div class="game-card memory-game" routerLink="/flashcard-games">
+      <div class="game-card" routerLink="/name-that-memory">
         <div class="card-glow"></div>
         <div class="game-icon">🎯</div>
         <h3>Name That Memory</h3>
-        <p>Quick Recognition</p>
+        <p>Identify people and places</p>
         <div class="play-button">
           <ion-icon name="play"></ion-icon>
-          PLAY
+          Play
         </div>
       </div>
-      
-      <!-- Mini Games -->
-      <div class="game-card mini-games" routerLink="/mini-games">
+
+      <div class="game-card" routerLink="/category-match">
         <div class="card-glow"></div>
         <div class="game-icon">🧩</div>
-        <h3>Mini Games</h3>
-        <p>Brain Teasers</p>
+        <h3>Category Match</h3>
+        <p>Sort items by category</p>
         <div class="play-button">
           <ion-icon name="play"></ion-icon>
-          PLAY
+          Play
         </div>
       </div>
-            <!-- Category Match Game -->
-      <div class="game-card category-match-game" routerLink="/category-match">
+
+      <div class="game-card" routerLink="/memory-matching">
         <div class="card-glow"></div>
-        <div class="game-icon">🎯</div>
-        <h3>Category Match</h3>
-        <p>Identify Categories</p>
+        <div class="game-icon">🃏</div>
+        <h3>Memory Matching</h3>
+        <p>Match pairs of cards</p>
         <div class="play-button">
           <ion-icon name="play"></ion-icon>
-          PLAY
+          Play
+        </div>
+      </div>
+
+      <div class="game-card" routerLink="/color-sequence">
+        <div class="card-glow"></div>
+        <div class="game-icon">🌈</div>
+        <h3>Color Sequence</h3>
+        <p>Remember color patterns</p>
+        <div class="play-button">
+          <ion-icon name="play"></ion-icon>
+          Play
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Progress Tracking - Last -->
-  <div class="game-section">
-    <div class="section-header">
-      <div class="section-icon">�</div>
-      <h2>Progress Tracking</h2>
-      <p>View detailed analytics and insights</p>
+  <!-- Progress Tracking Button in Footer -->
+  <div class="footer-section">
+    <div class="progress-footer-card">
+      <div class="footer-content">
+        <div class="footer-icon">📊</div>
+        <div class="footer-text">
+          <h3>Track Your Progress</h3>
+          <p>View detailed analytics and insights</p>
+        </div>
+      </div>
+      <ion-button 
+        fill="solid" 
+        color="primary"
+        routerLink="/progress"
+        class="progress-footer-btn">
+        <ion-icon name="analytics" slot="start"></ion-icon>
+        View Progress
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- Large bottom spacer to ensure full scroll -->
+  <div style="height: 100px; width: 100%;"></div>
+</ion-content>
+
+<!-- Tab Navigation Footer -->
+<div class="tab-footer">
+  <div class="tab-nav">
+    <div class="tab-item" routerLink="/memories">
+      <ion-icon name="heart"></ion-icon>
+      <span>Memories</span>
     </div>
     
-    <div class="progress-dashboard">
-      <div class="progress-card" routerLink="/progress">
-        <div class="progress-header">
-          <div class="progress-icon">📈</div>
-          <div class="progress-info">
-            <h3>Detailed Progress</h3>
-            <p>Charts, insights & session history</p>
-          </div>
-          <div class="arrow-icon">
-            <ion-icon name="chevron-forward"></ion-icon>
-          </div>
-        </div>
-        
-
+    <div class="tab-item" routerLink="/add-flashcard">
+      <ion-icon name="add-circle"></ion-icon>
+      <span>Add</span>
+    </div>
+    
+    <!-- Center Home Button (Circle) -->
+    <div class="tab-item center-home active">
+      <div class="home-circle">
+        <ion-icon name="home"></ion-icon>
       </div>
     </div>
+    
+    <div class="tab-item" routerLink="/games">
+      <ion-icon name="game-controller"></ion-icon>
+      <span>Games</span>
+    </div>
+    
+    <div class="tab-item" routerLink="/settings">
+      <ion-icon name="settings"></ion-icon>
+      <span>Settings</span>
+    </div>
   </div>
-
-
-</ion-content>
+</div>

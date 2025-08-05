@@ -75,6 +75,7 @@ export class MediaService {
           });
           
           this.audioChunks = [];
+          this.isRecording = true;
           
           this.mediaRecorder.ondataavailable = (event) => {
             if (event.data.size > 0) {
@@ -92,13 +93,13 @@ export class MediaService {
               const base64 = reader.result as string;
               const timestamp = new Date().getTime();
               localStorage.setItem(`voice_recording_${timestamp}`, base64);
+              this.isRecording = false;
               resolve(audioUrl);
             };
             reader.readAsDataURL(blob);
             
             // Stop all tracks
             stream.getTracks().forEach(track => track.stop());
-            this.isRecording = false;
           };
 
           this.mediaRecorder.onerror = (event) => {
@@ -108,10 +109,7 @@ export class MediaService {
             reject(event);
           };
 
-          this.mediaRecorder.start(1000); // Collect data every second
-          this.isRecording = true;
-          
-          // Don't auto-resolve, wait for stopRecording to be called
+          this.mediaRecorder.start(1000);
         }
         
       } catch (error) {
@@ -141,8 +139,12 @@ export class MediaService {
         }
       } else {
         if (this.mediaRecorder && this.mediaRecorder.state === 'recording') {
+          // Create a promise that resolves when recording stops
+          this.mediaRecorder.addEventListener('stop', () => {
+            // The onstop handler will call resolve
+          }, { once: true });
+          
           this.mediaRecorder.stop();
-          // The onstop event will handle the resolve
         } else {
           reject(new Error('No active recording'));
         }
