@@ -11,6 +11,7 @@ export class MediaService {
   private mediaRecorder: MediaRecorder | null = null;
   private audioChunks: BlobPart[] = [];
   private isRecording: boolean = false;
+  private stream: MediaStream | null = null;
 
   constructor() {}
 
@@ -62,7 +63,7 @@ export class MediaService {
           
         } else {
           // Web platform recording
-          const stream = await navigator.mediaDevices.getUserMedia({ 
+          this.stream = await navigator.mediaDevices.getUserMedia({ 
             audio: {
               echoCancellation: true,
               noiseSuppression: true,
@@ -70,7 +71,7 @@ export class MediaService {
             } 
           });
           
-          this.mediaRecorder = new MediaRecorder(stream, {
+          this.mediaRecorder = new MediaRecorder(this.stream, {
             mimeType: 'audio/webm;codecs=opus'
           });
           
@@ -78,43 +79,27 @@ export class MediaService {
           this.isRecording = true;
           
           this.mediaRecorder.ondataavailable = (event) => {
+            console.log('Data available, size:', event.data.size);
             if (event.data.size > 0) {
               this.audioChunks.push(event.data);
             }
           };
 
-          this.mediaRecorder.onstop = () => {
-            const blob = new Blob(this.audioChunks, { type: 'audio/webm' });
-            const audioUrl = URL.createObjectURL(blob);
-            
-            // Save to localStorage for persistence
-            const reader = new FileReader();
-            reader.onload = () => {
-              const base64 = reader.result as string;
-              const timestamp = new Date().getTime();
-              localStorage.setItem(`voice_recording_${timestamp}`, base64);
-              this.isRecording = false;
-              resolve(audioUrl);
-            };
-            reader.readAsDataURL(blob);
-            
-            // Stop all tracks
-            stream.getTracks().forEach(track => track.stop());
-          };
-
           this.mediaRecorder.onerror = (event) => {
             console.error('MediaRecorder error:', event);
-            stream.getTracks().forEach(track => track.stop());
-            this.isRecording = false;
+            this.cleanup();
             reject(event);
           };
 
+          console.log('Starting MediaRecorder...');
           this.mediaRecorder.start(1000);
+          
+          // Don't resolve here - let stopRecording() handle it
         }
         
       } catch (error) {
         console.error('Failed to start recording:', error);
-        this.isRecording = false;
+        this.cleanup();
         reject(error);
       }
     });
@@ -122,6 +107,8 @@ export class MediaService {
 
   async stopRecording(): Promise<string> {
     return new Promise((resolve, reject) => {
+      console.log('stopRecording called, isRecording:', this.isRecording);
+      
       if (!this.isRecording) {
         reject(new Error('Not currently recording'));
         return;
@@ -139,17 +126,57 @@ export class MediaService {
         }
       } else {
         if (this.mediaRecorder && this.mediaRecorder.state === 'recording') {
-          // Create a promise that resolves when recording stops
-          this.mediaRecorder.addEventListener('stop', () => {
-            // The onstop handler will call resolve
-          }, { once: true });
+          console.log('Stopping web recording...');
+          
+          // Set up the stop handler
+          this.mediaRecorder.onstop = () => {
+            console.log('MediaRecorder stopped, audioChunks length:', this.audioChunks.length);
+            
+            if (this.audioChunks.length === 0) {
+              reject(new Error('No audio data recorded'));
+              return;
+            }
+            
+            const blob = new Blob(this.audioChunks, { type: 'audio/webm' });
+            const audioUrl = URL.createObjectURL(blob);
+            
+            console.log('Audio blob created, URL:', audioUrl);
+            
+            // Save to localStorage for persistence
+            const reader = new FileReader();
+            reader.onload = () => {
+              const base64 = reader.result as string;
+              const timestamp = new Date().getTime();
+              localStorage.setItem(`voice_recording_${timestamp}`, base64);
+              console.log('Audio saved to localStorage');
+            };
+            reader.readAsDataURL(blob);
+            
+            this.cleanup();
+            resolve(audioUrl);
+          };
           
           this.mediaRecorder.stop();
         } else {
-          reject(new Error('No active recording'));
+          console.error('MediaRecorder state:', this.mediaRecorder?.state);
+          reject(new Error('No active recording or invalid state'));
         }
       }
     });
+  }
+
+  private cleanup() {
+    this.isRecording = false;
+    this.audioChunks = [];
+    
+    if (this.stream) {
+      this.stream.getTracks().forEach(track => track.stop());
+      this.stream = null;
+    }
+    
+    if (this.mediaRecorder) {
+      this.mediaRecorder = null;
+    }
   }
 
   isCurrentlyRecording(): boolean {

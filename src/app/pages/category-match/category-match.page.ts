@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ModalController } from '@ionic/angular';
+import { FirebaseService } from '../../services/firebase.service';
+import { ProgressPage } from '../progress/progress.page';
 
 interface GameCard {
   id: string;
@@ -36,7 +38,8 @@ export class CategoryMatchPage implements OnInit {
 
   constructor(
     private router: Router,
-    private modalCtrl: ModalController
+    private modalCtrl: ModalController,
+    private firebaseService: FirebaseService
   ) { }
 
   ngOnInit() {
@@ -110,7 +113,7 @@ export class CategoryMatchPage implements OnInit {
     }
   }
 
-  endGame() {
+  async endGame() {
     const endTime = Date.now();
     const totalTime = Math.round((endTime - this.startTime) / 1000);
     
@@ -124,9 +127,8 @@ export class CategoryMatchPage implements OnInit {
       accuracy: Math.round((this.correctAnswers / this.totalQuestions) * 100)
     };
 
-    const existingSessions = JSON.parse(localStorage.getItem('gameSessions') || '[]');
-    existingSessions.push(gameSession);
-    localStorage.setItem('gameSessions', JSON.stringify(existingSessions));
+    // Save to Firebase
+    await ProgressPage.saveGameSession(this.firebaseService, gameSession);
 
     this.showGameComplete = true;
   }

@@ -54,9 +54,12 @@
         <ion-button 
           expand="block" 
           class="login-btn" 
-          (click)="login()">
-          <span>Sign In</span>
-          <ion-icon name="arrow-forward-outline" slot="end"></ion-icon>
+          (click)="login()"
+          [disabled]="isLoading">
+          <ion-spinner name="crescent" *ngIf="isLoading"></ion-spinner>
+          <span *ngIf="!isLoading">Sign In</span>
+          <span *ngIf="isLoading">Signing In...</span>
+          <ion-icon name="arrow-forward-outline" slot="end" *ngIf="!isLoading"></ion-icon>
         </ion-button>
 
         <div class="divider">
@@ -77,3 +80,4 @@
     </div>
   </div>
 </ion-content>
+

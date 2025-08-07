@@ -78,9 +78,12 @@
         <ion-button 
           expand="block" 
           class="signup-btn" 
-          (click)="signup()">
-          <span>Create Account</span>
-          <ion-icon name="rocket-outline" slot="end"></ion-icon>
+          (click)="signup()"
+          [disabled]="isLoading">
+          <ion-spinner name="crescent" *ngIf="isLoading"></ion-spinner>
+          <span *ngIf="!isLoading">Create Account</span>
+          <span *ngIf="isLoading">Creating Account...</span>
+          <ion-icon name="rocket-outline" slot="end" *ngIf="!isLoading"></ion-icon>
         </ion-button>
 
         <div class="login-link">
@@ -92,4 +95,5 @@
     </div>
   </div>
 </ion-content>
+
 

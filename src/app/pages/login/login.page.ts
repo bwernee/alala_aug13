@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { FirebaseService } from '../../services/firebase.service';
 
 @Component({
   selector: 'app-login',
@@ -10,17 +11,42 @@ import { Router } from '@angular/router';
 export class LoginPage {
   email: string = '';
   password: string = '';
+  isLoading: boolean = false;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private firebaseService: FirebaseService
+  ) {}
 
   async login() {
-    if (this.email && this.password) {
+    if (!this.email || !this.password) {
+      alert('Please enter email and password');
+      return;
+    }
+
+    this.isLoading = true;
+    
+    try {
+      const user = await this.firebaseService.login(this.email, this.password);
+      
+      // Get user data from Firestore
+      const userData = await this.firebaseService.getUserData(user.uid);
+      
       // Store user session
       localStorage.setItem('userLoggedIn', 'true');
       localStorage.setItem('userEmail', this.email);
+      localStorage.setItem('userId', user.uid);
+      if (userData) {
+        localStorage.setItem('userData', JSON.stringify(userData));
+      }
+      
       this.router.navigate(['/home']);
-    } else {
-      alert('Please enter email and password');
+      
+    } catch (error: any) {
+      console.error('Login error:', error);
+      alert(error.message || 'Login failed. Please try again.');
+    } finally {
+      this.isLoading = false;
     }
   }
 
@@ -28,3 +54,4 @@ export class LoginPage {
     this.router.navigate(['/signup']);
   }
 }
+

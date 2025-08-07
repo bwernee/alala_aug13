@@ -1,6 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ModalController } from '@ionic/angular';
+import { FirebaseService } from '../../services/firebase.service';
+import { ProgressPage } from '../progress/progress.page';
 
 interface Particle {
   x: number;
@@ -33,6 +35,12 @@ export class NameThatMemoryPage implements OnInit {
   currentQuestion: number = 1;
   correctAnswers: number = 0;
   
+  // Add missing properties
+  totalQuestions: number = 10;
+  totalTime: number = 0;
+  skippedQuestions: number = 0;
+  startTime: number = 0;
+  
   // Game Effects
   cardFlipIn: boolean = false;
   imageZoomIn: boolean = false;
@@ -44,35 +52,35 @@ export class NameThatMemoryPage implements OnInit {
   constructor(
     private route: ActivatedRoute,
     private router: Router,
-    private modalCtrl: ModalController
+    private modalCtrl: ModalController,
+    private firebaseService: FirebaseService
   ) { }
 
-  ngOnInit() {
+  async ngOnInit() {
     this.category = this.route.snapshot.paramMap.get('category') || '';
-    this.loadCards();
-    this.initializeParticles();
-    this.startNewQuestion();
+    this.startTime = Date.now(); // Start timing
+    await this.loadCards();
+    if (this.cards.length >= 2) {
+      this.startNewQuestion();
+    }
   }
 
   initializeParticles() {
     this.particles = [];
   }
 
-  loadCards() {
-    let storageKey = '';
-    switch(this.category) {
-      case 'people':
-        storageKey = 'peopleCards';
-        break;
-      case 'places':
-        storageKey = 'placesCards';
-        break;
-      case 'objects':
-        storageKey = 'objectsCards';
-        break;
+  async loadCards() {
+    try {
+      const storedCards = localStorage.getItem(this.category);
+      if (storedCards) {
+        this.cards = JSON.parse(storedCards);
+      } else {
+        this.cards = [];
+      }
+    } catch (error) {
+      console.error('Error loading cards:', error);
+      this.cards = [];
     }
-    
-    this.cards = JSON.parse(localStorage.getItem(storageKey) || '[]');
   }
 
   startNewQuestion() {
@@ -116,8 +124,8 @@ export class NameThatMemoryPage implements OnInit {
     this.showResult = false;
     this.currentQuestion++;
     
-    if (this.currentQuestion > 10) {
-      this.router.navigate(['/flashcard-games']);
+    if (this.currentQuestion > this.totalQuestions) {
+      this.endGame();
     } else {
       this.startNewQuestion();
     }
@@ -125,6 +133,7 @@ export class NameThatMemoryPage implements OnInit {
 
   skipCard() {
     this.selectedAnswer = 'skipped';
+    this.skippedQuestions++;
     this.continueGame();
   }
 
@@ -135,6 +144,33 @@ export class NameThatMemoryPage implements OnInit {
   getShapeForIndex(index: number): string {
     const shapes = ['🔺', '🔶', '🔵', '⭐'];
     return shapes[index % shapes.length];
+  }
+
+  async endGame() {
+    const endTime = Date.now();
+    this.totalTime = Math.round((endTime - this.startTime) / 1000);
+    
+    await this.saveGameSession();
+    this.router.navigate(['/flashcard-games']);
+  }
+
+  async saveGameSession() {
+    const gameSession = {
+      timestamp: Date.now(),
+      category: this.category,
+      totalQuestions: this.totalQuestions,
+      correctAnswers: this.correctAnswers,
+      totalTime: this.totalTime,
+      skipped: this.skippedQuestions,
+      accuracy: Math.round((this.correctAnswers / this.totalQuestions) * 100)
+    };
+
+    await ProgressPage.saveGameSession(this.firebaseService, gameSession);
+  }
+
+  async onGameComplete() {
+    await this.saveGameSession();
+    // ... rest of completion logic
   }
 }
 
@@ -198,6 +234,15 @@ export class FeedbackModalComponent {
  
  }
 }
+
+
+
+
+
+
+
+
+
 
 
 

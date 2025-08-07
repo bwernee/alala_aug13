@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-home',
@@ -7,34 +8,36 @@ import { Component, OnInit } from '@angular/core';
   standalone: false
 })
 export class HomePage implements OnInit {
-  username: string = 'Friend';
   isPatientMode: boolean = false;
 
+  constructor(private router: Router) { }
+
   ngOnInit() {
-    this.loadUserData();
-    this.loadPatientMode();
+    // Check if patient mode is enabled
+    this.isPatientMode = localStorage.getItem('patientMode') === 'true';
   }
 
-  loadUserData() {
-    const userData = localStorage.getItem('userData');
-    if (userData) {
-      const user = JSON.parse(userData);
-      this.username = user.name || 'Friend';
+  navigateToGame(gameType: string) {
+    switch(gameType) {
+      case 'name-that-memory':
+        this.router.navigate(['/name-that-memory-select']);
+        break;
+      case 'category-match':
+        this.router.navigate(['/category-match']);
+        break;
+      case 'memory-matching':
+        this.router.navigate(['/memory-matching']);
+        break;
+      case 'color-sequence':
+        this.router.navigate(['/color-sequence']);
+        break;
+      default:
+        console.log('Game not implemented yet:', gameType);
     }
-  }
-
-  loadPatientMode() {
-    const patientMode = localStorage.getItem('patientMode');
-    this.isPatientMode = patientMode === 'true';
   }
 
   togglePatientMode() {
     this.isPatientMode = !this.isPatientMode;
     localStorage.setItem('patientMode', this.isPatientMode.toString());
-    
-    if (this.isPatientMode) {
-      // Show confirmation
-      alert('Patient Mode activated. Edit functions are now disabled for safety.');
-    }
   }
 }

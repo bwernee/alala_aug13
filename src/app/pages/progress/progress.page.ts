@@ -1,7 +1,5 @@
 import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
-
-// Chart.js will be loaded dynamically to avoid build errors
-declare var Chart: any;
+import { FirebaseService } from '../../services/firebase.service';
 
 @Component({
   selector: 'app-progress',
@@ -12,12 +10,17 @@ declare var Chart: any;
 export class ProgressPage implements OnInit {
   @ViewChild('accuracyChart', { static: false }) accuracyChart!: ElementRef;
 
-  selectedPeriod: string = 'week';
+  selectedPeriod: string = 'today';
   customStartDate: string = '';
   customEndDate: string = '';
   
   chart: any;
   chartLoaded = false;
+  isLoading = true;
+
+  // Add Firebase connection status properties
+  isFirebaseConnected: boolean = false;
+  dataSource: string = 'Loading...';
 
   overallStats = {
     accuracy: 0,
@@ -53,23 +56,19 @@ export class ProgressPage implements OnInit {
   recentSessions: any[] = [];
   insights: any[] = [];
 
-  constructor() {}
+  constructor(private firebaseService: FirebaseService) {}
 
   async ngOnInit() {
     await this.loadChartJS();
-    this.loadProgressData();
+    await this.checkFirebaseConnection();
+    await this.loadProgressData();
     this.generateInsights();
     
-    // Create chart after data is loaded
     if (this.chartLoaded) {
       setTimeout(() => {
         this.createChart();
       }, 100);
     }
-  }
-
-  async ngAfterViewInit() {
-    // Chart creation is now handled in ngOnInit after data loading
   }
 
   async loadChartJS() {
@@ -85,44 +84,157 @@ export class ProgressPage implements OnInit {
     }
   }
 
+  async checkFirebaseConnection() {
+    try {
+      const user = this.firebaseService.getCurrentUser();
+      if (user) {
+        // Try to fetch a small amount of data to test connection
+        await this.firebaseService.getUserGameSessions();
+        this.isFirebaseConnected = true;
+        this.dataSource = 'Firebase (Cloud)';
+        console.log('✅ Firebase connection successful');
+      } else {
+        this.isFirebaseConnected = false;
+        this.dataSource = 'Local Storage (Offline)';
+        console.log('❌ No authenticated user');
+      }
+    } catch (error) {
+      this.isFirebaseConnected = false;
+      this.dataSource = 'Local Storage (Offline)';
+      console.error('❌ Firebase connection failed:', error);
+    }
+  }
+
   onPeriodChange() {
+    console.log('Period changed to:', this.selectedPeriod);
+    
+    // Set default dates for custom range
+    if (this.selectedPeriod === 'custom' && !this.customStartDate) {
+      const today = new Date();
+      const weekAgo = new Date(today.getTime() - 7 * 24 * 60 * 60 * 1000);
+      
+      this.customStartDate = weekAgo.toISOString();
+      this.customEndDate = today.toISOString();
+    }
+    
     this.loadProgressData();
     this.updateChart();
   }
 
-  loadProgressData() {
-    // Load game session data from localStorage
-    const gameData = this.getGameSessionData();
-    
-    // Calculate overall stats
-    this.calculateOverallStats(gameData);
-    
-    // Calculate category performance
-    this.calculateCategoryStats(gameData);
-    
-    // Load recent sessions
-    this.loadRecentSessions(gameData);
+  onCustomDateChange() {
+    if (this.customStartDate && this.customEndDate) {
+      console.log('Custom date range:', this.customStartDate, 'to', this.customEndDate);
+      this.loadProgressData();
+      this.updateChart();
+    }
   }
 
-  getGameSessionData() {
+  getDateRange(): { start: Date, end: Date } {
+    const now = new Date();
+    let start: Date;
+    let end: Date = now;
+
+    switch (this.selectedPeriod) {
+      case 'today':
+        start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+        end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+        break;
+      case 'week':
+        start = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        break;
+      case 'month':
+        start = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+        break;
+      case 'custom':
+        start = this.customStartDate ? new Date(this.customStartDate) : new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+        end = this.customEndDate ? new Date(this.customEndDate) : now;
+        break;
+      case 'all':
+      default:
+        start = new Date(0); // Beginning of time
+        break;
+    }
+
+    return { start, end };
+  }
+
+  async loadProgressData() {
     try {
-      const sessions = localStorage.getItem('gameSessions');
-      if (!sessions) {
-        // Create sample data if none exists
-        this.createSampleData();
-        return JSON.parse(localStorage.getItem('gameSessions') || '[]');
-      }
-      return JSON.parse(sessions);
+      this.isLoading = true;
+      console.log('🔥 Loading progress data from Firebase...');
+      
+      // Load game session data from Firebase
+      const gameData = await this.getGameSessionData();
+      console.log('📊 Firebase game sessions loaded:', gameData.length);
+      
+      // Calculate overall stats
+      this.calculateOverallStats(gameData);
+      
+      // Calculate category performance
+      this.calculateCategoryStats(gameData);
+      
+      // Load recent sessions
+      this.loadRecentSessions(gameData);
+      
+      // Save progress summary to Firebase
+      await this.saveProgressSummary();
+      console.log('✅ Progress summary saved to Firebase');
+      
+    } catch (error) {
+      console.error('❌ Error loading progress data:', error);
+      // Fallback to localStorage if Firebase fails
+      this.loadLocalProgressData();
+    } finally {
+      this.isLoading = false;
+    }
+  }
+
+  async getGameSessionData() {
+    try {
+      const allSessions = await this.firebaseService.getUserGameSessions();
+      const { start, end } = this.getDateRange();
+      
+      // Filter sessions by date range
+      const filteredSessions = allSessions.filter(session => {
+        const sessionDate = new Date(session.timestamp);
+        return sessionDate >= start && sessionDate <= end;
+      });
+      
+      console.log(`Filtered ${filteredSessions.length} sessions from ${allSessions.length} total`);
+      return filteredSessions;
+      
     } catch (error) {
       console.error('Error loading game sessions:', error);
+      return this.getLocalGameSessionData();
+    }
+  }
+
+  getLocalGameSessionData() {
+    try {
+      const sessions = localStorage.getItem('gameSessions');
+      return sessions ? JSON.parse(sessions) : [];
+    } catch (error) {
+      console.error('Error loading local game sessions:', error);
       return [];
     }
   }
 
-  createSampleData() {
+  async migrateLocalDataToFirebase(localSessions: any[]) {
+    try {
+      console.log('Migrating local data to Firebase...');
+      for (const session of localSessions) {
+        await this.firebaseService.saveGameSession(session);
+      }
+      console.log('Migration completed successfully');
+    } catch (error) {
+      console.error('Error migrating data to Firebase:', error);
+    }
+  }
+
+  async createSampleData() {
     const sampleSessions = [
       {
-        timestamp: Date.now() - (7 * 24 * 60 * 60 * 1000), // 7 days ago
+        timestamp: Date.now() - (7 * 24 * 60 * 60 * 1000),
         category: 'people',
         totalQuestions: 10,
         correctAnswers: 8,
@@ -130,7 +242,7 @@ export class ProgressPage implements OnInit {
         skipped: 1
       },
       {
-        timestamp: Date.now() - (5 * 24 * 60 * 60 * 1000), // 5 days ago
+        timestamp: Date.now() - (5 * 24 * 60 * 60 * 1000),
         category: 'places',
         totalQuestions: 8,
         correctAnswers: 6,
@@ -138,7 +250,7 @@ export class ProgressPage implements OnInit {
         skipped: 0
       },
       {
-        timestamp: Date.now() - (3 * 24 * 60 * 60 * 1000), // 3 days ago
+        timestamp: Date.now() - (3 * 24 * 60 * 60 * 1000),
         category: 'objects',
         totalQuestions: 12,
         correctAnswers: 10,
@@ -146,7 +258,7 @@ export class ProgressPage implements OnInit {
         skipped: 2
       },
       {
-        timestamp: Date.now() - (1 * 24 * 60 * 60 * 1000), // 1 day ago
+        timestamp: Date.now() - (1 * 24 * 60 * 60 * 1000),
         category: 'people',
         totalQuestions: 15,
         correctAnswers: 13,
@@ -155,7 +267,30 @@ export class ProgressPage implements OnInit {
       }
     ];
     
-    localStorage.setItem('gameSessions', JSON.stringify(sampleSessions));
+    for (const session of sampleSessions) {
+      await this.firebaseService.saveGameSession(session);
+    }
+  }
+
+  loadLocalProgressData() {
+    const gameData = this.getLocalGameSessionData();
+    this.calculateOverallStats(gameData);
+    this.calculateCategoryStats(gameData);
+    this.loadRecentSessions(gameData);
+  }
+
+  async saveProgressSummary() {
+    try {
+      const progressSummary = {
+        overallStats: this.overallStats,
+        categoryStats: this.categoryStats,
+        lastCalculated: new Date().toISOString()
+      };
+      
+      await this.firebaseService.saveUserProgress(progressSummary);
+    } catch (error) {
+      console.error('Error saving progress summary:', error);
+    }
   }
 
   calculateOverallStats(sessions: any[]) {
@@ -178,13 +313,6 @@ export class ProgressPage implements OnInit {
   }
 
   calculateCategoryStats(sessions: any[]) {
-    // Reset stats
-    this.categoryStats.forEach(category => {
-      category.accuracy = 0;
-      category.cardsPlayed = 0;
-      category.avgTime = 0;
-    });
-
     // Calculate for each category including category-match game
     this.categoryStats.forEach(category => {
       const categoryName = category.name.toLowerCase();
@@ -206,23 +334,16 @@ export class ProgressPage implements OnInit {
         totalTime += session.totalTime;
       });
 
-      // For category-match, we need to estimate performance per category
-      // This is a simplified approach - in a real app you'd track per-category stats
+      // Process category-match sessions (simplified - you might want to track per-category performance)
       categoryMatchSessions.forEach(session => {
-        const questionsPerCategory = Math.floor(session.totalQuestions / 3);
-        const correctPerCategory = Math.floor(session.correctAnswers / 3);
-        const timePerCategory = Math.floor(session.totalTime / 3);
-        
-        totalQuestions += questionsPerCategory;
-        totalCorrect += correctPerCategory;
-        totalTime += timePerCategory;
+        totalQuestions += session.totalQuestions;
+        totalCorrect += session.correctAnswers;
+        totalTime += session.totalTime;
       });
 
-      if (totalQuestions > 0) {
-        category.accuracy = Math.round((totalCorrect / totalQuestions) * 100);
-        category.cardsPlayed = totalQuestions;
-        category.avgTime = Math.round(totalTime / totalQuestions);
-      }
+      category.cardsPlayed = totalQuestions;
+      category.accuracy = totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+      category.avgTime = totalQuestions > 0 ? Math.round(totalTime / totalQuestions) : 0;
     });
   }
 
@@ -241,14 +362,14 @@ export class ProgressPage implements OnInit {
       }));
   }
 
-  createChart() {
+  async createChart() {
     if (!this.accuracyChart || !this.chartLoaded || !(window as any).Chart) {
       console.log('Chart creation failed - missing requirements');
       return;
     }
 
     const ctx = this.accuracyChart.nativeElement.getContext('2d');
-    const chartData = this.getChartData();
+    const chartData = await this.getChartData();
 
     // Destroy existing chart if it exists
     if (this.chart) {
@@ -313,8 +434,8 @@ export class ProgressPage implements OnInit {
     console.log('Chart created successfully');
   }
 
-  getChartData() {
-    const sessions = this.getGameSessionData();
+  async getChartData() {
+    const sessions = await this.getGameSessionData();
     
     if (sessions.length === 0) {
       // Return sample chart data if no sessions exist
@@ -337,19 +458,22 @@ export class ProgressPage implements OnInit {
   }
 
   groupSessionsByDate(sessions: any[]) {
-    return sessions.reduce((groups, session) => {
+    const grouped: { [key: string]: any[] } = {};
+  
+    sessions.forEach(session => {
       const date = new Date(session.timestamp).toLocaleDateString();
-      if (!groups[date]) {
-        groups[date] = [];
+      if (!grouped[date]) {
+        grouped[date] = [];
       }
-      groups[date].push(session);
-      return groups;
-    }, {});
+      grouped[date].push(session);
+    });
+  
+    return grouped;
   }
 
-  updateChart() {
+  async updateChart() {
     if (this.chart) {
-      const chartData = this.getChartData();
+      const chartData = await this.getChartData();
       this.chart.data.labels = chartData.labels;
       this.chart.data.datasets[0].data = chartData.data;
       this.chart.update();
@@ -357,7 +481,6 @@ export class ProgressPage implements OnInit {
   }
 
   generateInsights() {
-    const sessions = this.getGameSessionData();
     this.insights = [];
 
     // Accuracy insight
@@ -410,36 +533,98 @@ export class ProgressPage implements OnInit {
     return 'needs-improvement';
   }
 
-  exportData() {
-    const allData = {
-      overallStats: this.overallStats,
-      categoryStats: this.categoryStats,
-      recentSessions: this.recentSessions,
-      exportDate: new Date().toISOString()
-    };
+  async exportData() {
+    try {
+      const allData = {
+        overallStats: this.overallStats,
+        categoryStats: this.categoryStats,
+        recentSessions: this.recentSessions,
+        exportDate: new Date().toISOString(),
+        source: 'firebase'
+      };
 
-    const dataStr = JSON.stringify(allData, null, 2);
-    const dataBlob = new Blob([dataStr], { type: 'application/json' });
-    
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(dataBlob);
-    link.download = `progress-report-${new Date().toISOString().split('T')[0]}.json`;
-    link.click();
+      const dataStr = JSON.stringify(allData, null, 2);
+      const dataBlob = new Blob([dataStr], { type: 'application/json' });
+      
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(dataBlob);
+      link.download = `progress-report-${new Date().toISOString().split('T')[0]}.json`;
+      link.click();
+    } catch (error) {
+      console.error('Error exporting data:', error);
+    }
   }
 
-  // Helper method to save game session data (call this from your game pages)
-  static saveGameSession(sessionData: {
+  // Static method for other pages to save game sessions
+  static async saveGameSession(firebaseService: FirebaseService, sessionData: {
     category: string;
     totalQuestions: number;
     correctAnswers: number;
     skipped: number;
-    totalTime: number; // in seconds
-    timestamp: string;
+    totalTime: number;
+    timestamp?: number;
   }) {
-    const sessions = JSON.parse(localStorage.getItem('gameSessions') || '[]');
-    sessions.push(sessionData);
-    localStorage.setItem('gameSessions', JSON.stringify(sessions));
+    try {
+      const sessionWithTimestamp = {
+        ...sessionData,
+        timestamp: sessionData.timestamp || Date.now()
+      };
+
+      // Save to Firebase
+      await firebaseService.saveGameSession(sessionWithTimestamp);
+      
+      // Also save to localStorage as backup
+      const sessions = JSON.parse(localStorage.getItem('gameSessions') || '[]');
+      sessions.push(sessionWithTimestamp);
+      localStorage.setItem('gameSessions', JSON.stringify(sessions));
+      
+    } catch (error) {
+      console.error('Error saving game session:', error);
+      // Fallback to localStorage only
+      const sessions = JSON.parse(localStorage.getItem('gameSessions') || '[]');
+      sessions.push(sessionData);
+      localStorage.setItem('gameSessions', JSON.stringify(sessions));
+    }
+  }
+
+  // Add this method for testing
+  async testFirebaseConnection() {
+    try {
+      console.log('🧪 Testing Firebase connection...');
+      
+      // Test saving a session
+      const testSession = {
+        category: 'test',
+        totalQuestions: 1,
+        correctAnswers: 1,
+        totalTime: 10,
+        skipped: 0,
+        timestamp: Date.now()
+      };
+      
+      await this.firebaseService.saveGameSession(testSession);
+      console.log('✅ Test session saved to Firebase');
+      
+      // Test loading sessions
+      const sessions = await this.firebaseService.getUserGameSessions();
+      console.log('✅ Sessions loaded from Firebase:', sessions.length);
+      
+      alert('Firebase connection test successful! Check console for details.');
+      
+    } catch (error) {
+      console.error('❌ Firebase test failed:', error);
+      alert('Firebase connection test failed! Check console for details.');
+    }
   }
 }
+
+
+
+
+
+
+
+
+
 
 

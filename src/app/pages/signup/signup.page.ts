@@ -1,5 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
+import { FirebaseService } from '../../services/firebase.service';
 
 @Component({
   selector: 'app-signup',
@@ -12,8 +13,12 @@ export class SignupPage {
   email: string = '';
   password: string = '';
   confirmPassword: string = '';
+  isLoading: boolean = false;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private firebaseService: FirebaseService
+  ) {}
 
   async signup() {
     if (!this.name || !this.email || !this.password) {
@@ -26,18 +31,36 @@ export class SignupPage {
       return;
     }
 
-    // Store user data
-    const userData = {
-      name: this.name,
-      email: this.email,
-      createdAt: new Date().toISOString()
-    };
-    
-    localStorage.setItem('userData', JSON.stringify(userData));
-    localStorage.setItem('userLoggedIn', 'true');
-    localStorage.setItem('userEmail', this.email);
-    
-    this.router.navigate(['/home']);
+    if (this.password.length < 6) {
+      alert('Password must be at least 6 characters');
+      return;
+    }
+
+    this.isLoading = true;
+
+    try {
+      const user = await this.firebaseService.signup(this.email, this.password, this.name);
+      
+      // Store user session
+      const userData = {
+        name: this.name,
+        email: this.email,
+        createdAt: new Date().toISOString()
+      };
+      
+      localStorage.setItem('userData', JSON.stringify(userData));
+      localStorage.setItem('userLoggedIn', 'true');
+      localStorage.setItem('userEmail', this.email);
+      localStorage.setItem('userId', user.uid);
+      
+      this.router.navigate(['/home']);
+      
+    } catch (error: any) {
+      console.error('Signup error:', error);
+      alert(error.message || 'Signup failed. Please try again.');
+    } finally {
+      this.isLoading = false;
+    }
   }
 
   goToLogin() {

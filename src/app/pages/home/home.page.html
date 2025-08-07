@@ -190,7 +190,7 @@
     </div>
     
     <div class="game-grid brain-games">
-      <div class="game-card" routerLink="/name-that-memory">
+      <div class="game-card" (click)="navigateToGame('name-that-memory')">
         <div class="card-glow"></div>
         <div class="game-icon">🎯</div>
         <h3>Name That Memory</h3>
@@ -201,7 +201,7 @@
         </div>
       </div>
 
-      <div class="game-card" routerLink="/category-match">
+      <div class="game-card" (click)="navigateToGame('category-match')">
         <div class="card-glow"></div>
         <div class="game-icon">🧩</div>
         <h3>Category Match</h3>
@@ -212,7 +212,7 @@
         </div>
       </div>
 
-      <div class="game-card" routerLink="/memory-matching">
+      <div class="game-card" (click)="navigateToGame('memory-matching')">
         <div class="card-glow"></div>
         <div class="game-icon">🃏</div>
         <h3>Memory Matching</h3>
@@ -223,7 +223,7 @@
         </div>
       </div>
 
-      <div class="game-card" routerLink="/color-sequence">
+      <div class="game-card" (click)="navigateToGame('color-sequence')">
         <div class="card-glow"></div>
         <div class="game-icon">🌈</div>
         <h3>Color Sequence</h3>
